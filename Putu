@@ -1,0 +1,47 @@
+import time
+
+# Rekursif sangat lambat untuk grid besar, jadi dibatasi.
+BATAS_REKURSIF = 14
+BATAS_ITERATIF = 2000
+UKURAN_DEFAULT = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+                  20, 50, 100, 200, 500, 1000]
+
+
+# ---------------------------------------------------------------
+# ALGORITMA
+# ---------------------------------------------------------------
+def jalur_iteratif(n):
+    """Mengisi tabel dari atas ke bawah. Waktu O(n^2)."""
+    baris = [1] * n                      # baris pertama semuanya 1
+    for _ in range(1, n):                # baris ke-2 sampai ke-n
+        for c in range(1, n):
+            baris[c] += baris[c - 1]     # atas + kiri
+    return baris[n - 1]
+
+
+def jalur_rekursif(r, c):
+    """Memecah masalah menjadi dua sub-masalah. Waktu eksponensial."""
+    if r == 1 or c == 1:                 # kasus dasar
+        return 1
+    return jalur_rekursif(r - 1, c) + jalur_rekursif(r, c - 1)
+
+
+def rekursif_grid(n):
+    return jalur_rekursif(n, n)
+
+# ---------------------------------------------------------------
+# PENGUKURAN WAKTU
+# ---------------------------------------------------------------
+def ukur(fungsi, n):
+    """Mengembalikan (hasil, waktu dalam detik).
+    Jika sangat cepat, diulang 20x lalu dirata-rata supaya akurat."""
+    mulai = time.perf_counter()
+    hasil = fungsi(n)
+    durasi = time.perf_counter() - mulai
+    if durasi < 0.01:
+        ulang = 20
+        mulai = time.perf_counter()
+        for _ in range(ulang):
+            fungsi(n)
+        durasi = (time.perf_counter() - mulai) / ulang
+    return hasil, durasi
