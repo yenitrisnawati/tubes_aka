@@ -45,3 +45,30 @@ def ukur(fungsi, n):
             fungsi(n)
         durasi = (time.perf_counter() - mulai) / ulang
     return hasil, durasi
+
+# ---------------------------------------------------------------
+# INPUT
+# ---------------------------------------------------------------
+def baca_angka(pesan, minimum=1, maksimum=None):
+    while True:
+        teks = input(pesan).strip()
+        if teks.isdigit() and int(teks) >= minimum:
+            nilai = int(teks)
+            if maksimum is None or nilai <= maksimum:
+                return nilai
+        batas = f" sampai {maksimum}" if maksimum else ""
+        print(f"  Masukkan angka bulat {minimum}{batas}.")
+
+
+def baca_daftar_ukuran():
+    print("\nMasukkan ukuran grid dipisah spasi (contoh: 1 5 10 14 50 100).")
+    teks = input("Kosongkan untuk memakai ukuran default: ").strip()
+    if not teks:
+        return UKURAN_DEFAULT
+    try:
+        ukuran = sorted({int(x) for x in teks.split() if int(x) >= 1})
+    except ValueError:
+        print("  Input tidak valid, memakai ukuran default.")
+        return UKURAN_DEFAULT
+    ukuran = [u for u in ukuran if u <= BATAS_ITERATIF]
+    return ukuran or UKURAN_DEFAULT
