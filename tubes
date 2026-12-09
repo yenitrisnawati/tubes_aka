@@ -72,3 +72,104 @@ def baca_daftar_ukuran():
         return UKURAN_DEFAULT
     ukuran = [u for u in ukuran if u <= BATAS_ITERATIF]
     return ukuran or UKURAN_DEFAULT
+
+# ---------------------------------------------------------------
+# FITUR APLIKASI
+# ---------------------------------------------------------------
+def tampilkan_header():
+    print("=" * 62)
+    print("  KURIR DI GRID : JUMLAH JALUR (UNIQUE PATHS)")
+    print("  Perbandingan Algoritma Iteratif vs Rekursif")
+    print("=" * 62)
+
+
+def menu_hitung_satu():
+    print("\n--- Hitung jumlah jalur ---")
+    print("Pilih algoritma:")
+    print("  1. Iteratif")
+    print("  2. Rekursif")
+    pilihan = baca_angka("Pilihan (1/2): ", 1, 2)
+    n = baca_angka("Ukuran grid n (grid n x n): ", 1, BATAS_ITERATIF)
+
+    if pilihan == 2 and n > BATAS_REKURSIF:
+        print(f"\n  Peringatan: rekursif untuk n > {BATAS_REKURSIF} "
+              "bisa sangat lama.")
+        if input("  Tetap lanjutkan? (y/n): ").strip().lower() != "y":
+            return
+
+    fungsi = jalur_iteratif if pilihan == 1 else rekursif_grid
+    nama = "Iteratif" if pilihan == 1 else "Rekursif"
+    hasil, durasi = ukur(fungsi, n)
+
+    teks_hasil = str(hasil)
+    if len(teks_hasil) > 40:
+        teks_hasil = f"{teks_hasil[:20]}...{teks_hasil[-10:]} ({len(teks_hasil)} digit)"
+    print(f"\n  Algoritma    : {nama}")
+    print(f"  Ukuran grid  : {n} x {n}")
+    print(f"  Jumlah jalur : {teks_hasil}")
+    print(f"  Running time : {durasi * 1000:.4f} ms")
+
+
+def menu_bandingkan():
+    print("\n--- Perbandingan running time ---")
+    ukuran = baca_daftar_ukuran()
+    t_iter, t_rek = [], []
+
+    print("\nMenghitung... (rekursif ukuran besar bisa memakan waktu)\n")
+    garis = "-" * 62
+    print(garis)
+    print(f"{'n':>6} | {'Iteratif (ms)':>15} | {'Rekursif (ms)':>15} | Hasil sama")
+    print(garis)
+
+    for n in ukuran:
+        h_iter, d_iter = ukur(jalur_iteratif, n)
+        t_iter.append(d_iter * 1000)
+
+        if n <= BATAS_REKURSIF:
+            h_rek, d_rek = ukur(rekursif_grid, n)
+            t_rek.append(d_rek * 1000)
+            teks_rek = f"{d_rek * 1000:.4f}"
+            sama = "ya" if h_iter == h_rek else "TIDAK"
+        else:
+            t_rek.append(None)
+            teks_rek = "dilewati"
+            sama = "-"
+        print(f"{n:>6} | {d_iter * 1000:>15.4f} | {teks_rek:>15} | {sama}")
+
+    print(garis)
+    print(f"Catatan: rekursif dilewati untuk n > {BATAS_REKURSIF} "
+          "karena terlalu lama.")
+
+    gambar_grafik(ukuran, t_iter, t_rek)
+
+
+def gambar_grafik(ukuran, t_iter, t_rek):
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("\nmatplotlib belum terpasang. Jalankan: pip install matplotlib")
+        return
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+    x_rek = [n for n, t in zip(ukuran, t_rek) if t is not None]
+    y_rek = [t for t in t_rek if t is not None]
+
+    for ax, judul in ((ax1, "Skala linear"), (ax2, "Skala logaritmik")):
+        ax.plot(ukuran, t_iter, "o-", label="Iteratif  O(n²)")
+        ax.plot(x_rek, y_rek, "s-", label="Rekursif  O(2^(2n))")
+        ax.set_title(f"Running time - {judul}")
+        ax.set_xlabel("Ukuran grid n (n x n)")
+        ax.set_ylabel("Waktu (ms)")
+        ax.grid(True, alpha=0.3)
+        ax.legend()
+    ax2.set_yscale("log")
+
+    fig.suptitle("Kurir di Grid: Iteratif vs Rekursif")
+    fig.tight_layout()
+    nama_file = "grafik_running_time.png"
+    fig.savefig(nama_file, dpi=150)
+    print(f"\nGrafik disimpan sebagai {nama_file}")
+    try:
+        plt.show()
+    except Exception:
+        pass
