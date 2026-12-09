@@ -173,3 +173,26 @@ def gambar_grafik(ukuran, t_iter, t_rek):
         plt.show()
     except Exception:
         pass
+
+# ---------------------------------------------------------------
+# PROGRAM UTAMA
+# ---------------------------------------------------------------
+def main():
+    tampilkan_header()
+    while True:
+        print("\nMENU UTAMA")
+        print("  1. Hitung jumlah jalur (pilih iteratif / rekursif)")
+        print("  2. Bandingkan running time + tabel + grafik")
+        print("  3. Keluar")
+        pilihan = baca_angka("Pilihan (1-3): ", 1, 3)
+        if pilihan == 1:
+            menu_hitung_satu()
+        elif pilihan == 2:
+            menu_bandingkan()
+        else:
+            print("\nTerima kasih!")
+            break
+
+
+if __name__ == "__main__":
+    main()
